@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CuadraVentas" />
+  <title>CuadraVentas — Registro y Comparador de Ventas</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img src="./icon.svg" alt="" class="brand-icon" />
+          <div>
+            <h1 class="brand-title">CuadraVentas</h1>
+            <p class="brand-sub" id="statusSubtitle">Guardado local · Funciona sin internet</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnInstallPwa" class="icon-pill hidden" type="button" title="Instalar app en el celular">
+            <span>Instalar</span>
+          </button>
+          <button id="btnQuickAuto" class="icon-pill" type="button" title="Modo automático">
+            <span class="dot" id="autoDot"></span>
+            <span id="autoLabel">Manual</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <section class="summary-grid" aria-label="Resumen de registros">
+        <div class="kpi-card kpi-a">
+          <span class="kpi-label" id="kpiLabelA">Ventas</span>
+          <strong class="kpi-value" id="kpiTotalA">$0.00</strong>
+          <span class="kpi-meta" id="kpiCountA">0 pendientes</span>
+        </div>
+        <div class="kpi-card kpi-b">
+          <span class="kpi-label" id="kpiLabelB">Pagos / Depósitos</span>
+          <strong class="kpi-value" id="kpiTotalB">$0.00</strong>
+          <span class="kpi-meta" id="kpiCountB">0 pendientes</span>
+        </div>
+        <div class="kpi-card kpi-diff">
+          <span class="kpi-label">Diferencia</span>
+          <strong class="kpi-value" id="kpiDiff">$0.00</strong>
+          <span class="kpi-meta" id="kpiDiffHint">Cuadrado</span>
+        </div>
+        <button class="kpi-card kpi-matches" id="kpiMatchesBtn" type="button">
+          <span class="kpi-label">Coincidencias</span>
+          <strong class="kpi-value" id="kpiMatches">0</strong>
+          <span class="kpi-meta" id="kpiMatchesHint">Ver pares</span>
+        </button>
+      </section>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- TAB 1: COMPARAR -->
+      <section id="view-compare" class="view active" aria-label="Comparar columnas">
+        <!-- Quick Add Form -->
+        <div class="card quick-add-card">
+          <div class="card-header-row">
+            <h2 class="section-title">Agregar registro</h2>
+            <button type="button" id="btnToggleAdd" class="link-btn">Ocultar</button>
+          </div>
+
+          <form id="addRecordForm" class="add-form" autocomplete="off">
+            <div class="segmented-control" role="radiogroup" aria-label="Elegir columna">
+              <button type="button" class="seg-btn seg-a active" data-side="A" id="sideBtnA">
+                <span class="seg-dot dot-a"></span>
+                <span id="sideBtnLabelA">Ventas</span>
+              </button>
+              <button type="button" class="seg-btn seg-b" data-side="B" id="sideBtnLabelBWrap">
+                <span class="seg-dot dot-b"></span>
+                <span id="sideBtnLabelB">Pagos / Depósitos</span>
+              </button>
+            </div>
+
+            <div class="form-row">
+              <div class="field field-name">
+                <label for="inputName">Nombre</label>
+                <input
+                  id="inputName"
+                  name="name"
+                  type="text"
+                  list="nameSuggestions"
+                  placeholder="Ej. María López"
+                  required
+                  maxlength="120"
+                />
+                <datalist id="nameSuggestions"></datalist>
+              </div>
+              <div class="field field-amount">
+                <label for="inputAmount">Monto (<span id="amountCurrency">$</span>)</label>
+                <input
+                  id="inputAmount"
+                  name="amount"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row form-row-bottom">
+              <div class="field field-note">
+                <input
+                  id="inputNote"
+                  name="note"
+                  type="text"
+                  placeholder="Nota opcional (ej. Factura, SINPE, efectivo...)"
+                  maxlength="140"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary btn-add" id="btnSubmitAdd">
+                + Agregar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Match Alert Banner -->
+        <div id="matchBanner" class="match-banner hidden">
+          <div class="match-banner-text">
+            <strong id="matchBannerTitle">0 coincidencias detectadas</strong>
+            <span>Puedes revisarlas o eliminarlas todas en un toque.</span>
+          </div>
+          <div class="match-banner-actions">
+            <button type="button" class="btn btn-sm btn-ghost-light" id="btnBannerReview">Revisar</button>
+            <button type="button" class="btn btn-sm btn-white" id="btnBannerEliminateAll">Eliminar todas</button>
+          </div>
+        </div>
+
+        <!-- Toolbar: Search + Layout Switch -->
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="searchInput" type="search" placeholder="Buscar por nombre o nota..." />
+          </div>
+          <div class="layout-toggle" role="group" aria-label="Modo de vista">
+            <button type="button" class="layout-btn active" data-layout="columns" id="btnLayoutColumns">2 Cols</button>
+            <button type="button" class="layout-btn" data-layout="single" id="btnLayoutSingle">Lista</button>
+          </div>
+        </div>
+
+        <!-- Single-Column Filter Pills -->
+        <div id="singleFilterBar" class="filter-pills hidden">
+          <button type="button" class="pill-btn active" data-filter="ALL">Todos</button>
+          <button type="button" class="pill-btn" data-filter="A" id="filterPillA">Ventas</button>
+          <button type="button" class="pill-btn" data-filter="B" id="filterPillB">Pagos / Depósitos</button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="compareEmptyState" class="empty-card hidden">
+          <div class="empty-icon">✓</div>
+          <h3 id="emptyTitle">Sin registros pendientes</h3>
+          <p id="emptyDesc">Agrega registros en ambas columnas para comparar nombres y montos, o carga datos de ejemplo para probar.</p>
+          <button type="button" class="btn btn-secondary" id="btnEmptyDemo">Cargar ejemplo de prueba</button>
+        </div>
+
+        <!-- Side-by-Side 2 Columns Container -->
+        <div id="columnsBoard" class="columns-board">
+          <div class="column-panel col-panel-a">
+            <div class="column-header col-header-a">
+              <span class="col-title" id="colHeaderTitleA">Ventas</span>
+              <span class="col-badge" id="colHeaderCountA">0</span>
+            </div>
+            <div class="column-list" id="listColumnA"></div>
+          </div>
+
+          <div class="column-panel col-panel-b">
+            <div class="column-header col-header-b">
+              <span class="col-title" id="colHeaderTitleB">Pagos / Depósitos</span>
+              <span class="col-badge" id="colHeaderCountB">0</span>
+            </div>
+            <div class="column-list" id="listColumnB"></div>
+          </div>
+        </div>
+
+        <!-- Single Detailed List Container -->
+        <div id="singleListBoard" class="single-list hidden"></div>
+      </section>
+
+      <!-- TAB 2: COINCIDENCIAS -->
+      <section id="view-matches" class="view" aria-label="Coincidencias encontradas">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Coincidencias por eliminar</h2>
+            <p class="section-sub" id="matchesSubtitle">Pares 1 a 1 que cumplen tus reglas de nombre y monto.</p>
+          </div>
+        </div>
+
+        <div id="matchesBulkBar" class="bulk-bar hidden">
+          <button type="button" class="btn btn-primary" id="btnEliminateAllMatches">
+            Eliminar todas (<span id="bulkAllCount">0</span>)
+          </button>
+          <button type="button" class="btn btn-secondary hidden" id="btnEliminateExactMatches">
+            Solo exactas (<span id="bulkExactCount">0</span>)
+          </button>
+        </div>
+
+        <div id="matchesList" class="cards-stack"></div>
+
+        <div id="matchesEmptyState" class="empty-card hidden">
+          <div class="empty-icon">⇄</div>
+          <h3>No hay coincidencias pendientes</h3>
+          <p>Cuando existan registros con nombre y monto similares entre ambas columnas aparecerán aquí para eliminarlos.</p>
+        </div>
+      </section>
+
+      <!-- TAB 3: ELIMINADOS -->
+      <section id="view-eliminated" class="view" aria-label="Historial de eliminados">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Similitudes eliminadas</h2>
+            <p class="section-sub" id="eliminatedSummaryText">0 pares cuadrados</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost-danger hidden" id="btnClearEliminated">Limpiar historial</button>
+        </div>
+
+        <div id="eliminatedList" class="cards-stack"></div>
+
+        <div id="eliminatedEmptyState" class="empty-card hidden">
+          <div class="empty-icon">✓</div>
+          <h3>Aún no has eliminado coincidencias</h3>
+          <p>Cada par que elimines quedará guardado aquí por si necesitas revisarlo o deshacerlo.</p>
+        </div>
+      </section>
+
+      <!-- TAB 4: AJUSTES -->
+      <section id="view-settings" class="view" aria-label="Ajustes de comparación">
+        <form id="settingsForm" class="cards-stack">
+          <div class="card">
+            <h2 class="section-title">Reglas de coincidencia inteligente</h2>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Eliminación automática al agregar</strong>
+                <span class="hint">Si agregas un registro que coincide con la otra columna, se elimina automáticamente.</span>
+              </div>
+              <input type="checkbox" id="setAutoEliminate" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Ignorar mayúsculas, tildes y orden</strong>
+                <span class="hint">Ej: "María Pérez" coincide con "perez maria" o "Maria Jose Perez".</span>
+              </div>
+              <input type="checkbox" id="setIgnoreCase" />
+            </label>
+
+            <div class="setting-block">
+              <div class="setting-label-row">
+                <label for="setThreshold"><strong>Similitud mínima de nombre</strong></label>
+                <span class="badge-teal" id="thresholdValue">75%</span>
+              </div>
+              <input type="range" id="setThreshold" min="50" max="100" step="5" value="75" />
+              <div class="range-legend">
+                <span>50% Flexible</span>
+                <span>75% Recomendado</span>
+                <span>100% Exacto</span>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <label for="setTolerance"><strong>Tolerancia de monto</strong></label>
+              <span class="hint">0.00 exige monto exacto. Puedes poner 0.50 o 1.00 si hay diferencias de centavos.</span>
+              <input type="number" id="setTolerance" inputmode="decimal" min="0" step="0.01" value="0.00" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Columnas y moneda</h2>
+            <div class="setting-block">
+              <label for="setColA">Nombre Columna A</label>
+              <input type="text" id="setColA" maxlength="40" placeholder="Ventas" />
+            </div>
+            <div class="setting-block">
+              <label for="setColB">Nombre Columna B</label>
+              <input type="text" id="setColB" maxlength="40" placeholder="Pagos / Depósitos" />
+            </div>
+            <div class="setting-block">
+              <label for="setCurrency">Símbolo de moneda</label>
+              <div class="currency-row">
+                <input type="text" id="setCurrency" maxlength="6" placeholder="$" />
+                <div class="currency-presets">
+                  <button type="button" class="chip-btn" data-curr="$">$</button>
+                  <button type="button" class="chip-btn" data-curr="₡">₡</button>
+                  <button type="button" class="chip-btn" data-curr="Q">Q</button>
+                  <button type="button" class="chip-btn" data-curr="S/">S/</button>
+                  <button type="button" class="chip-btn" data-curr="€">€</button>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Guardar ajustes</button>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Instalar como App en tu celular</h2>
+            <p class="hint">Esta app guarda los datos directo en tu celular y funciona incluso sin internet y con tu PC apagada.</p>
+            <div class="actions-grid">
+              <button type="button" class="btn btn-primary btn-full hidden" id="btnSettingsInstall">Instalar aplicación ahora</button>
+              <p class="hint" id="installInstructions">
+                <strong>Android (Chrome):</strong> menú ⋮ → <em>Instalar aplicación</em>.<br />
+                <strong>iPhone (Safari):</strong> botón Compartir → <em>Agregar a pantalla de inicio</em>.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Datos y respaldo</h2>
+            <div class="actions-grid">
+              <button type="button" class="btn btn-secondary btn-full" id="btnExportCsv">Exportar reporte CSV (Excel)</button>
+              <button type="button" class="btn btn-secondary btn-full" id="btnExportJson">Guardar respaldo (.json)</button>
+              <button type="button" class="btn btn-secondary btn-full" id="btnImportJson">Restaurar respaldo (.json)</button>
+              <input type="file" id="importJsonFile" accept="application/json,.json" class="hidden" />
+              <button type="button" class="btn btn-secondary btn-full" id="btnLoadDemo">Cargar datos de ejemplo</button>
+              <button type="button" class="btn btn-ghost-danger btn-full" id="btnClearPending">Borrar solo pendientes</button>
+              <button type="button" class="btn btn-danger btn-full" id="btnClearAll">Reiniciar todo</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-btn active" data-tab="compare">
+        <span class="nav-icon">⊞</span>
+        <span class="nav-label">Comparar</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="matches">
+        <span class="nav-icon-wrap">
+          <span class="nav-icon">⇄</span>
+          <span class="nav-badge hidden" id="navMatchesBadge">0</span>
+        </span>
+        <span class="nav-label">Coinciden</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="eliminated">
+        <span class="nav-icon-wrap">
+          <span class="nav-icon">✓</span>
+          <span class="nav-badge badge-muted hidden" id="navEliminatedBadge">0</span>
+        </span>
+        <span class="nav-label">Eliminados</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Edit Record Modal -->
+  <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Editar registro</h3>
+        <button type="button" class="icon-close" id="btnCloseModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="editRecordForm" class="add-form">
+        <input type="hidden" id="editRecordId" />
+        <div class="field">
+          <label for="editName">Nombre</label>
+          <input id="editName" type="text" required maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="editAmount">Monto</label>
+          <input id="editAmount" type="number" inputmode="decimal" step="0.01" min="0.01" required />
+        </div>
+        <div class="field">
+          <label for="editNote">Nota</label>
+          <input id="editNote" type="text" maxlength="140" placeholder="Opcional" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost-danger" id="btnDeleteRecord">Eliminar</button>
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button type="button" id="toastAction" class="toast-action hidden"></button>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

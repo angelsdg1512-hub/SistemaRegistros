@@ -1,0 +1,37 @@
+{
+  "Settings": {
+    "ColumnAName": "Ventas",
+    "ColumnBName": "Pagos / Dep\u00F3sitos",
+    "CurrencySymbol": "\u20A1",
+    "NameSimilarityThreshold": 0.75,
+    "AmountTolerance": 0.00,
+    "IgnoreCaseAndAccents": true,
+    "AutoEliminateOnAdd": false
+  },
+  "Records": [],
+  "EliminatedPairs": [
+    {
+      "Id": "ac9c42c108eb",
+      "Left": {
+        "Id": "c39d7d604b33",
+        "Side": "A",
+        "Name": "Carlos",
+        "Amount": 50000,
+        "Note": null,
+        "CreatedAt": "2026-12-12T21:00:30.8501648+00:00"
+      },
+      "Right": {
+        "Id": "072525a9715b",
+        "Side": "B",
+        "Name": "Carlos",
+        "Amount": 50000,
+        "Note": null,
+        "CreatedAt": "2026-12-12T21:00:40.2839015+00:00"
+      },
+      "NameSimilarity": 1,
+      "AmountDifference": 0,
+      "EliminatedAutomatically": true,
+      "EliminatedAt": "2026-12-12T21:02:25.6559672+00:00"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="SistemaRegistros/SistemaRegistros.csproj" />
+  <Project Path="SistemaRegistros.Web/SistemaRegistros.Web.csproj" />
+  <Project Path="SistemaRegistros.Tests/SistemaRegistros.Tests.csproj" />
 </Solution>
