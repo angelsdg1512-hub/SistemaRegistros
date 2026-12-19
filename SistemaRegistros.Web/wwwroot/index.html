@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b4f3a" id="metaThemeColor" />
+  <meta name="theme-color" content="#991b1b" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CuadraVentas" />
-  <title>CuadraVentas — Registro y Comparador de Ventas</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css" />
+  <title>CuadraVentas — Edición Navideña 🎄</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=4" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body class="theme-christmas">
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
@@ -34,14 +35,19 @@
         <span class="bulb bulb-green"></span>
         <span class="bulb bulb-red"></span>
       </div>
+      <div class="xmas-ribbon-banner" aria-hidden="true">
+        <span>✨ ¡Feliz Navidad!</span>
+        <span class="xmas-ribbon-sep">•</span>
+        <span>🎄 Edición Festiva ❄️</span>
+      </div>
       <div class="topbar-row">
         <div class="brand">
           <div class="brand-icon-wrap">
-            <img src="./icon.svg" alt="" class="brand-icon" />
+            <img src="./icon.svg?v=4" alt="" class="brand-icon" />
             <span class="santa-hat" aria-hidden="true">🎅</span>
           </div>
           <div>
-            <h1 class="brand-title">CuadraVentas</h1>
+            <h1 class="brand-title">CuadraVentas <span class="xmas-only">✨</span></h1>
             <p class="brand-sub" id="statusSubtitle">🎄 Edición Navideña · Funciona sin internet</p>
           </div>
         </div>
@@ -62,26 +68,27 @@
       <!-- KPI Summary Strip -->
       <section class="summary-grid" aria-label="Resumen de registros">
         <div class="kpi-card kpi-a">
-          <span class="kpi-label" id="kpiLabelA">Ventas</span>
+          <span class="kpi-label"><span class="xmas-only">🎁 </span><span id="kpiLabelA">Ventas</span></span>
           <strong class="kpi-value" id="kpiTotalA">$0.00</strong>
           <span class="kpi-meta" id="kpiCountA">0 pendientes</span>
         </div>
         <div class="kpi-card kpi-b">
-          <span class="kpi-label" id="kpiLabelB">Pagos / Depósitos</span>
+          <span class="kpi-label"><span class="xmas-only">🎄 </span><span id="kpiLabelB">Pagos / Depósitos</span></span>
           <strong class="kpi-value" id="kpiTotalB">$0.00</strong>
           <span class="kpi-meta" id="kpiCountB">0 pendientes</span>
         </div>
         <div class="kpi-card kpi-diff">
-          <span class="kpi-label">Diferencia</span>
+          <span class="kpi-label"><span class="xmas-only">❄️ </span>Diferencia</span>
           <strong class="kpi-value" id="kpiDiff">$0.00</strong>
           <span class="kpi-meta" id="kpiDiffHint">Cuadrado</span>
         </div>
         <button class="kpi-card kpi-matches" id="kpiMatchesBtn" type="button">
-          <span class="kpi-label">Coincidencias</span>
+          <span class="kpi-label"><span class="xmas-only">🔔 </span>Coincidencias</span>
           <strong class="kpi-value" id="kpiMatches">0</strong>
           <span class="kpi-meta" id="kpiMatchesHint">Ver pares</span>
         </button>
       </section>
+      <div class="xmas-snow-drape" aria-hidden="true"></div>
     </header>
 
     <!-- Main Views -->
@@ -91,7 +98,7 @@
         <!-- Quick Add Form -->
         <div class="card quick-add-card">
           <div class="card-header-row">
-            <h2 class="section-title">Agregar registro</h2>
+            <h2 class="section-title"><span class="xmas-only">🎁 </span>Agregar registro</h2>
             <button type="button" id="btnToggleAdd" class="link-btn">Ocultar</button>
           </div>
 
@@ -370,25 +377,25 @@
     <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Navegación principal">
       <button type="button" class="nav-btn active" data-tab="compare">
-        <span class="nav-icon">⊞</span>
+        <span class="nav-icon"><span class="classic-only">⊞</span><span class="xmas-only">🎄</span></span>
         <span class="nav-label">Comparar</span>
       </button>
       <button type="button" class="nav-btn" data-tab="matches">
         <span class="nav-icon-wrap">
-          <span class="nav-icon">⇄</span>
+          <span class="nav-icon"><span class="classic-only">⇄</span><span class="xmas-only">🔔</span></span>
           <span class="nav-badge hidden" id="navMatchesBadge">0</span>
         </span>
         <span class="nav-label">Coinciden</span>
       </button>
       <button type="button" class="nav-btn" data-tab="eliminated">
         <span class="nav-icon-wrap">
-          <span class="nav-icon">✓</span>
+          <span class="nav-icon"><span class="classic-only">✓</span><span class="xmas-only">🎁</span></span>
           <span class="nav-badge badge-muted hidden" id="navEliminatedBadge">0</span>
         </span>
         <span class="nav-label">Eliminados</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings">
-        <span class="nav-icon">⚙</span>
+        <span class="nav-icon"><span class="classic-only">⚙</span><span class="xmas-only">⭐</span></span>
         <span class="nav-label">Ajustes</span>
       </button>
     </nav>
@@ -429,7 +436,7 @@
     <button type="button" id="toastAction" class="toast-action hidden"></button>
   </div>
 
-  <script src="./engine.js"></script>
-  <script src="./app.js"></script>
+  <script src="./engine.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

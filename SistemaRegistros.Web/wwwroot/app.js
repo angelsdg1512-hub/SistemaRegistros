@@ -20,10 +20,21 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // Register Service Worker with relative path so it works on GitHub Pages subpaths too
+  // Register Service Worker & auto-refresh when a new version activates
   if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     });
   }
 
@@ -512,15 +523,38 @@
   function initSnowflakes() {
     const layer = $('snowLayer');
     if (!layer || layer.childElementCount > 0) return;
-    const flakes = ['❄', '❅', '✦', '❄', '•', '❅', '❄', '✦', '•', '❄', '❅', '✦', '❄', '•'];
+    const flakes = [
+      '❄', '❅', '✦', '❆', '❄', '❅', '✦', '❄',
+      '❆', '❅', '❄', '✦', '❅', '❄', '❆', '✦',
+      '❄', '❅', '❄', '✦', '❆', '❅'
+    ];
     layer.innerHTML = flakes.map((symbol, i) => {
-      const left = ((i * 7.3) + 3) % 96;
-      const size = 10 + (i % 4) * 3;
-      const duration = 9 + (i % 5) * 2.4;
-      const delay = -(i * 1.15);
-      const drift = (i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 7);
+      const left = ((i * 4.55) + 2) % 96;
+      const size = 12 + (i % 5) * 3.5;
+      const duration = 7.5 + (i % 5) * 2.1;
+      const delay = -(i * 0.85);
+      const drift = (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 9);
       return `<span class="snowflake" style="left:${left.toFixed(1)}%;font-size:${size}px;animation-duration:${duration.toFixed(1)}s;animation-delay:${delay.toFixed(2)}s;--drift:${drift}px;">${symbol}</span>`;
     }).join('');
+  }
+
+  function launchChristmasSparkles() {
+    if (!state.christmasMode) return;
+    const layer = $('sparkleLayer');
+    if (!layer) return;
+    const icons = ['✨', '🎄', '⭐', '❄️', '🎁', '🔔', '✨', '⭐', '❄️', '🎄'];
+    icons.forEach((icon, i) => {
+      const el = document.createElement('span');
+      el.className = 'sparkle-particle';
+      el.textContent = icon;
+      const angle = (Math.PI * 2 * i) / icons.length + (Math.random() * 0.35);
+      const dist = 75 + Math.random() * 70;
+      el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+      el.style.setProperty('--ty', `${Math.sin(angle) * dist - 25}px`);
+      el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 90)}deg`);
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    });
   }
 
   function applyChristmasMode(enabled, persist = true) {
@@ -529,7 +563,7 @@
 
     const metaTheme = $('metaThemeColor');
     if (metaTheme) {
-      metaTheme.setAttribute('content', state.christmasMode ? '#0b4f3a' : '#0f766e');
+      metaTheme.setAttribute('content', state.christmasMode ? '#991b1b' : '#0f766e');
     }
 
     const subtitle = $('statusSubtitle');
@@ -601,6 +635,7 @@
       if (res.autoEliminated && res.autoEliminated.length > 0) {
         const first = res.autoEliminated[0];
         const prefix = state.christmasMode ? '🎄 ' : '';
+        launchChristmasSparkles();
         showToast(
           `${prefix}Coincidencia eliminada automáticamente (${Math.round(first.nameSimilarity * 100)}%)`,
           'Deshacer',
@@ -622,6 +657,7 @@
       const res = LocalStore.eliminatePair(leftId, rightId);
       state.snapshot = res.snapshot;
       render();
+      launchChristmasSparkles();
       const msg = state.christmasMode ? '🎄 Coincidencia eliminada' : 'Coincidencia eliminada';
       showToast(msg, 'Deshacer', () => restorePair(res.eliminated.id));
     } catch (err) {
@@ -636,6 +672,7 @@
       render();
       const count = res.eliminated.length;
       if (count > 0) {
+        launchChristmasSparkles();
         const prefix = state.christmasMode ? '🎁 ' : '';
         showToast(count === 1 ? `${prefix}1 coincidencia eliminada` : `${prefix}${count} coincidencias eliminadas`);
       } else {

@@ -1,13 +1,13 @@
-const CACHE_NAME = 'cuadraventas-v3';
+const CACHE_NAME = 'cuadraventas-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './engine.js',
-  './app.js',
-  './manifest.webmanifest',
-  './icon.svg',
-  './icon-192.png',
+  './styles.css?v=4',
+  './engine.js?v=4',
+  './app.js?v=4',
+  './manifest.webmanifest?v=4',
+  './icon.svg?v=4',
+  './icon-192.png?v=4',
   './icon-512.png'
 ];
 
@@ -37,20 +37,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for offline reliability, with background refresh
+  // Network-first so updates show immediately on mobile; falls back to cache offline
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached || caches.match('./index.html'));
-
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
   );
 });
