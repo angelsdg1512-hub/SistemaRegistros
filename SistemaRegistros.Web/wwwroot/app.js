@@ -3,6 +3,8 @@
 
   const { LocalStore } = window.CuadraVentasEngine;
 
+  const XMAS_STORAGE_KEY = 'cuadraventas_xmas_v1';
+
   const state = {
     snapshot: null,
     selectedSide: 'A',
@@ -11,6 +13,7 @@
     singleFilter: 'ALL', // 'ALL' | 'A' | 'B'
     searchQuery: '',
     addFormVisible: true,
+    christmasMode: true,
     deferredInstallPrompt: null,
     toastTimer: null
   };
@@ -496,8 +499,70 @@
     updateNameSuggestions();
   }
 
+  function loadChristmasPreference() {
+    try {
+      const saved = localStorage.getItem(XMAS_STORAGE_KEY);
+      if (saved === '0') return false;
+      return true;
+    } catch {
+      return true;
+    }
+  }
+
+  function initSnowflakes() {
+    const layer = $('snowLayer');
+    if (!layer || layer.childElementCount > 0) return;
+    const flakes = ['❄', '❅', '✦', '❄', '•', '❅', '❄', '✦', '•', '❄', '❅', '✦', '❄', '•'];
+    layer.innerHTML = flakes.map((symbol, i) => {
+      const left = ((i * 7.3) + 3) % 96;
+      const size = 10 + (i % 4) * 3;
+      const duration = 9 + (i % 5) * 2.4;
+      const delay = -(i * 1.15);
+      const drift = (i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 7);
+      return `<span class="snowflake" style="left:${left.toFixed(1)}%;font-size:${size}px;animation-duration:${duration.toFixed(1)}s;animation-delay:${delay.toFixed(2)}s;--drift:${drift}px;">${symbol}</span>`;
+    }).join('');
+  }
+
+  function applyChristmasMode(enabled, persist = true) {
+    state.christmasMode = Boolean(enabled);
+    document.body.classList.toggle('theme-christmas', state.christmasMode);
+
+    const metaTheme = $('metaThemeColor');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', state.christmasMode ? '#0b4f3a' : '#0f766e');
+    }
+
+    const subtitle = $('statusSubtitle');
+    if (subtitle) {
+      subtitle.textContent = state.christmasMode
+        ? '🎄 Edición Navideña · Funciona sin internet'
+        : 'Guardado local · Funciona sin internet';
+    }
+
+    const toggleCheckbox = $('setChristmasMode');
+    if (toggleCheckbox) {
+      toggleCheckbox.checked = state.christmasMode;
+    }
+
+    const xmasBtn = $('btnToggleXmas');
+    if (xmasBtn) {
+      xmasBtn.style.opacity = state.christmasMode ? '1' : '0.65';
+      xmasBtn.title = state.christmasMode ? 'Desactivar modo navideño' : 'Activar modo navideño';
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem(XMAS_STORAGE_KEY, state.christmasMode ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }
+
   // Actions (100% local & instant)
   function loadState() {
+    initSnowflakes();
+    applyChristmasMode(loadChristmasPreference(), false);
     state.snapshot = LocalStore.getSnapshot();
     render();
   }
@@ -535,8 +600,9 @@
 
       if (res.autoEliminated && res.autoEliminated.length > 0) {
         const first = res.autoEliminated[0];
+        const prefix = state.christmasMode ? '🎄 ' : '';
         showToast(
-          `Coincidencia eliminada automáticamente (${Math.round(first.nameSimilarity * 100)}%)`,
+          `${prefix}Coincidencia eliminada automáticamente (${Math.round(first.nameSimilarity * 100)}%)`,
           'Deshacer',
           () => restorePair(first.id)
         );
@@ -556,7 +622,8 @@
       const res = LocalStore.eliminatePair(leftId, rightId);
       state.snapshot = res.snapshot;
       render();
-      showToast('Coincidencia eliminada', 'Deshacer', () => restorePair(res.eliminated.id));
+      const msg = state.christmasMode ? '🎄 Coincidencia eliminada' : 'Coincidencia eliminada';
+      showToast(msg, 'Deshacer', () => restorePair(res.eliminated.id));
     } catch (err) {
       showToast(err.message);
     }
@@ -569,7 +636,8 @@
       render();
       const count = res.eliminated.length;
       if (count > 0) {
-        showToast(count === 1 ? '1 coincidencia eliminada' : `${count} coincidencias eliminadas`);
+        const prefix = state.christmasMode ? '🎁 ' : '';
+        showToast(count === 1 ? `${prefix}1 coincidencia eliminada` : `${prefix}${count} coincidencias eliminadas`);
       } else {
         showToast('No había coincidencias por eliminar');
       }
@@ -724,6 +792,17 @@
         );
         render();
       });
+    });
+
+    $('btnToggleXmas').addEventListener('click', () => {
+      const next = !state.christmasMode;
+      applyChristmasMode(next, true);
+      showToast(next ? '🎄 Modo Navideño activado' : 'Tema clásico restaurado');
+    });
+
+    $('setChristmasMode').addEventListener('change', (e) => {
+      applyChristmasMode(e.target.checked, true);
+      showToast(e.target.checked ? '🎄 Modo Navideño activado' : 'Tema clásico restaurado');
     });
 
     $('btnQuickAuto').addEventListener('click', () => {

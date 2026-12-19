@@ -1155,3 +1155,218 @@ input[type="range"] {
   cursor: pointer;
   white-space: nowrap;
 }
+
+/* =========================================================
+   Edición Navideña (theme-christmas)
+   ========================================================= */
+.brand-icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.santa-hat {
+  display: none;
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  font-size: 0.92rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.xmas-lights {
+  display: none;
+}
+
+.snow-layer {
+  display: none;
+}
+
+.toggle-row-last {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+body.theme-christmas {
+  --bg: #f3f7f4;
+  --primary: #0f6b4a;
+  --primary-hover: #0b5239;
+  --primary-soft: #d1fae5;
+  background: radial-gradient(circle at top center, #edf7f2 0%, #f4f7f5 55%, #f8fafc 100%);
+}
+
+body.theme-christmas .santa-hat {
+  display: inline-block;
+}
+
+body.theme-christmas .topbar {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0b4f3a 0%, #14532d 56%, #881337 100%);
+  border-bottom: 3px solid #f59e0b;
+  box-shadow: 0 8px 22px rgba(11, 79, 58, 0.28);
+}
+
+/* Twinkling Christmas light garland */
+body.theme-christmas .xmas-lights {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 6px 8px;
+  margin-top: -4px;
+  position: relative;
+}
+
+body.theme-christmas .xmas-lights::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+
+body.theme-christmas .bulb {
+  position: relative;
+  width: 8px;
+  height: 11px;
+  border-radius: 50% 50% 60% 60%;
+  margin-top: 2px;
+  animation: xmasTwinkle 2.4s infinite ease-in-out;
+}
+
+body.theme-christmas .bulb-red {
+  background: #f87171;
+  box-shadow: 0 0 8px #ef4444, 0 0 14px rgba(239, 68, 68, 0.7);
+  animation-delay: 0s;
+}
+
+body.theme-christmas .bulb-gold {
+  background: #fde047;
+  box-shadow: 0 0 8px #facc15, 0 0 14px rgba(250, 204, 21, 0.7);
+  animation-delay: 0.6s;
+}
+
+body.theme-christmas .bulb-green {
+  background: #4ade80;
+  box-shadow: 0 0 8px #22c55e, 0 0 14px rgba(34, 197, 94, 0.7);
+  animation-delay: 1.2s;
+}
+
+body.theme-christmas .bulb-blue {
+  background: #7dd3fc;
+  box-shadow: 0 0 8px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.7);
+  animation-delay: 1.8s;
+}
+
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.88); }
+}
+
+body.theme-christmas .xmas-pill {
+  background: rgba(254, 243, 199, 0.24);
+  border-color: rgba(253, 224, 71, 0.65);
+}
+
+body.theme-christmas .quick-add-card {
+  position: relative;
+  overflow: hidden;
+  border-color: #d7e5dc;
+}
+
+body.theme-christmas .quick-add-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #b91c1c 0px,
+    #b91c1c 10px,
+    #ffffff 10px,
+    #ffffff 18px,
+    #15803d 18px,
+    #15803d 28px,
+    #f59e0b 28px,
+    #f59e0b 32px
+  );
+}
+
+body.theme-christmas .match-banner {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 60%, #b45309 100%);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  box-shadow: 0 5px 15px rgba(185, 28, 28, 0.24);
+}
+
+body.theme-christmas .match-banner .btn-white {
+  color: #991b1b;
+}
+
+body.theme-christmas .nav-badge {
+  background: #b91c1c;
+}
+
+body.theme-christmas .nav-badge.badge-muted {
+  background: #0f6b4a;
+}
+
+body.theme-christmas .nav-btn.active {
+  color: #b91c1c;
+}
+
+body.theme-christmas .bottom-nav {
+  border-top: 1px solid #d7e5dc;
+}
+
+/* Gentle non-intrusive snowfall */
+body.theme-christmas .snow-layer {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 35;
+}
+
+.snowflake {
+  position: absolute;
+  top: -24px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(15, 118, 110, 0.32);
+  user-select: none;
+  will-change: transform;
+  animation-name: snowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--drift, 18px), 105vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-christmas .snow-layer {
+    display: none;
+  }
+  body.theme-christmas .bulb {
+    animation: none;
+  }
+}
